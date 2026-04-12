@@ -43,8 +43,18 @@ while ($true) {
                 $response = Invoke-RestMethod -Uri $api_url -Method Get
                 
                 # Format the output data
-                $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-                $log_entry = "$timestamp,latitude:$($response.latitude),longitude:$($response.longitude),destinationhost:$env:COMPUTERNAME,username:$($event.Properties[5].Value),sourcehost:$($response.ip),state:$($response.state_prov),country:$($response.country_name),label:$($response.country_name) - $($response.ip)"
+                $log_data = [PSCustomObject]@{
+                    timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+                    latitude = $response.latitude
+                    longitude = $response.longitude
+                    destinationhost = $env:COMPUTERNAME
+                    username = $event.Properties[5].Value
+                    sourcehost = $response.ip
+                    state = $response.state_prov
+                    country = $response.country_name
+                    label = "$($response.country_name) - $($response.ip)"
+                }
+                $log_entry = $log_data | ConvertTo-Json -Compress
                 
                 # Write to the custom log file and display on screen
                 Add-Content -Path $LOGFILE_PATH -Value $log_entry
